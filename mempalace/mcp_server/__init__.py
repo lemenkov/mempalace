@@ -51,16 +51,20 @@ _REAL_STDOUT = globals().get("_REAL_STDOUT")
 if _REAL_STDOUT is None:
     _REAL_STDOUT = sys.stdout
 
+# The remote HTTP server (mempalace-mcp-http) imports this module for its tool
+# registry; it owns real stdout and sets MEMPALACE_DISABLE_STDIO_REDIRECT=1.
+_STDIO_REDIRECT_DISABLED = os.environ.get("MEMPALACE_DISABLE_STDIO_REDIRECT") == "1"
 _REAL_STDOUT_FD = globals().get("_REAL_STDOUT_FD")
-if _REAL_STDOUT_FD is None:
-    try:
-        _REAL_STDOUT_FD = os.dup(1)
-        os.dup2(2, 1)
-    except (OSError, AttributeError):
-        # Environments without fd-level stdio (embedded interpreters, some test
-        # harnesses). The Python-level redirect below still applies.
-        pass
-sys.stdout = sys.stderr
+if not _STDIO_REDIRECT_DISABLED:
+    if _REAL_STDOUT_FD is None:
+        try:
+            _REAL_STDOUT_FD = os.dup(1)
+            os.dup2(2, 1)
+        except (OSError, AttributeError):
+            # Environments without fd-level stdio (embedded interpreters, some
+            # test harnesses). The Python-level redirect below still applies.
+            pass
+    sys.stdout = sys.stderr
 
 import argparse  # noqa: E402  (deferred until after stdio protection above)
 import contextlib  # noqa: E402

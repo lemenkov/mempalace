@@ -54,6 +54,7 @@ Repository = "https://github.com/MemPalace/mempalace"
 mempalace = "mempalace.cli:main"
 mempalace-mcp = "mempalace.mcp_proxy:main"
 mempalace-light-mcp = "mempalace.mcp_light_server:main"
+mempalace-mcp-http = "mempalace.mcp_http_server:main"
 
 [project.entry-points."mempalace.backends"]
 chroma = "mempalace.backends.chroma:ChromaBackend"
@@ -164,6 +165,7 @@ extract = [
     # covered by striprtf above.
     "markitdown[docx,pdf,pptx,xlsx]>=0.1.5",
 ]
+mcp-http = ["mcp>=1.27.0,<2; python_version >= '3.10'"]
 
 [dependency-groups]
 dev = [

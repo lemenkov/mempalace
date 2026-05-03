@@ -1419,6 +1419,9 @@ def test_mcp_command_prints_setup_guidance(monkeypatch, capsys):
     assert "claude mcp add mempalace-light -- mempalace-light-mcp" in captured.out
     assert "codex mcp add mempalace-light -- mempalace-light-mcp" in captured.out
     assert "claude mcp add mempalace -- mempalace-light-mcp" not in captured.out
+    assert 'pip install "mempalace[mcp-http]"' in captured.out
+    assert "mempalace-mcp-http --host 0.0.0.0 --port 8000" in captured.out
+    assert "Streamable HTTP URL: http://YOUR-HOST:8000/mcp" in captured.out
     assert "\nOptional custom palace:\n" in captured.out
     assert "mempalace-mcp --palace /path/to/palace" in captured.out
     assert "[--palace /path/to/palace]" not in captured.out
@@ -1434,6 +1437,7 @@ def test_mcp_command_uses_custom_palace_path_when_provided(monkeypatch, capsys):
     expanded = str(Path("~/tmp/my palace").expanduser())
 
     assert "mempalace-mcp --palace" in captured.out
+    assert "mempalace-mcp-http --palace" in captured.out
     assert expanded in captured.out
     assert "claude mcp add mempalace -- mempalace-mcp --palace" in captured.out
     assert "codex mcp add mempalace -- mempalace-mcp --palace" in captured.out

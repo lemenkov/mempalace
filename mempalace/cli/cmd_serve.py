@@ -53,6 +53,19 @@ def cmd_mcp(args):
     print("\nRun the server directly:")
     print(f"  {server_cmd}")
 
+    remote_parts = ["mempalace-mcp-http"]
+    if args.palace:
+        remote_parts.extend(["--palace", shlex.quote(resolved_palace)])
+    if backend:
+        remote_parts.extend(["--backend", shlex.quote(str(backend).strip().lower())])
+    remote_cmd = " ".join(remote_parts)
+    print("\nRemote HTTP setup for ChatGPT / Responses API:")
+    print('  pip install "mempalace[mcp-http]"')
+    print(f"  {remote_cmd} --host 0.0.0.0 --port 8000")
+    print("  Streamable HTTP URL: http://YOUR-HOST:8000/mcp")
+    print("  SSE URL: http://YOUR-HOST:8000/sse")
+    print("  Note: ChatGPT needs a URL it can reach; localhost alone is not enough.")
+
     if not args.palace:
         print("\nOptional custom palace:")
         print(f"  claude mcp add mempalace -- {base_server_cmd} --palace /path/to/palace")
