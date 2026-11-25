@@ -76,6 +76,11 @@ def _parse_args() -> argparse.Namespace:
         default=_DEFAULT_OAUTH_STATE_FILE,
         help="Path to the persisted OAuth state store",
     )
+    parser.add_argument(
+        "--allowed-hosts",
+        default="",
+        help="Comma-separated list of allowed Host header values for DNS rebinding protection.",
+    )
     return parser.parse_args()
 
 
@@ -410,6 +415,7 @@ def build_server(
     oauth_issuer_url: Optional[str] = None,
     oauth_secret_file: str = _DEFAULT_OAUTH_SECRET_FILE,
     oauth_state_file: str = _DEFAULT_OAUTH_STATE_FILE,
+    allowed_hosts: str = "",
 ):
     _ensure_remote_runtime()
     FastMCP = _load_fastmcp()
@@ -472,6 +478,13 @@ def build_server(
         json_response=json_response,
         **auth_kwargs,
     )
+
+    # DNS rebinding protection
+    hosts = [h.strip() for h in allowed_hosts.split(",") if h.strip()]
+    if hosts:
+        server.settings.transport_security.allowed_hosts += hosts
+    else:
+        server.settings.transport_security = None
 
     if oauth_provider is not None:
 
@@ -549,6 +562,7 @@ def main() -> None:
         oauth_issuer_url=args.oauth_issuer_url,
         oauth_secret_file=args.oauth_secret_file,
         oauth_state_file=args.oauth_state_file,
+        allowed_hosts=args.allowed_hosts,
     )
     server.run(transport=args.transport)
 
